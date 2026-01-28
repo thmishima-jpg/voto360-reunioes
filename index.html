@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOTO360 - App de Reunioes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); }
+        .card { backdrop-filter: blur(10px); background: rgba(255,255,255,0.95); }
+        .status-confirmada { background: #dcfce7; color: #166534; }
+        .status-pendente { background: #fef3c7; color: #92400e; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div id="app" class="max-w-md mx-auto bg-white min-h-screen shadow-2xl">
+        <div id="login-screen" class="min-h-screen gradient-bg flex flex-col justify-center p-6">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-white rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
+                    <i class="fas fa-calendar-check text-4xl text-purple-600"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white">VOTO360</h1>
+                <p class="text-purple-200 mt-2">App de Reunioes</p>
+            </div>
+            <div class="card rounded-2xl p-6 shadow-xl">
+                <input type="email" id="email" placeholder="Email" class="w-full px-4 py-3 border rounded-xl mb-4">
+                <input type="password" id="senha" placeholder="Senha" class="w-full px-4 py-3 border rounded-xl mb-4">
+                <button onclick="login()" class="w-full bg-purple-600 text-white py-3 rounded-xl">Entrar</button>
+            </div>
+        </div>
+        <div id="main-app" class="hidden">
+            <header class="gradient-bg text-white p-4"><h1 id="user-name">Usuario</h1></header>
+            <main class="p-4">
+                <div id="meetings-list"></div>
+            </main>
+        </div>
+    </div>
+    <script>
+        const SUPABASE_URL = 'https://oaqkkjkbvxdhsjgbqufd.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9hcWtramtidnhkaHNqZ2JxdWZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkxNTY0NDMsImV4cCI6MjA4NDczMjQ0M30._Ygu8MnRge-9Hg5z3B235DHnN00eaAI1eUxvABSc5dg';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let currentUser = null;
+        function login() {
+            const email = document.getElementById('email').value;
+            if (!email) return alert('Preencha o email');
+            currentUser = { nome: email.split('@')[0] };
+            localStorage.setItem('voto360_user', JSON.stringify(currentUser));
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('user-name').textContent = currentUser.nome;
+            loadMeetings();
+        }
+        async function loadMeetings() {
+            try {
+                const { data } = await supabase.from('reunioes').select('*').limit(10);
+                const list = document.getElementById('meetings-list');
+                list.innerHTML = (data || []).map(m => '<div class="card p-4 mb-2 rounded-xl">' + m.titulo + '</div>').join('') || '<p>Nenhuma reuniao</p>';
+            } catch(e) {
+                document.getElementById('meetings-list').innerHTML = '<p>Demo mode</p>';
+            }
+        }
+        const saved = localStorage.getItem('voto360_user');
+        if (saved) { currentUser = JSON.parse(saved); login(); }
+    </script>
+</body>
+</html>
